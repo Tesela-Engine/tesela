@@ -1,0 +1,28 @@
+[package]
+name = "fuzz"
+description = "Fuzzer de mutación en proceso (Rust estable) de las fronteras de entrada del motor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "fuzz-motor"
+path = "src/main.rs"
+
+[dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+ir = { path = "../ir" }
+ops_ref = { path = "../ops_ref" }
+ejecutor = { path = "../ejecutor" }
+ocr = { path = "../ocr" }
+pagina = { path = "../pagina" }
+rapido = { path = "../rapido" }
+det = { path = "../det" }
+rutinas = { path = "../rutinas" }
+png = "=0.18.1"

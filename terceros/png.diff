@@ -1,0 +1,130 @@
+diff -ruN --strip-trailing-cr a/src/decoder/mod.rs b/src/decoder/mod.rs
+--- a/src/decoder/mod.rs
++++ b/src/decoder/mod.rs
+@@ -191,7 +191,7 @@
+     /// Reads all meta data until the first IDAT chunk
+     pub fn read_info(mut self) -> Result<Reader<R>, DecodingError> {
+         let info = self.read_header_info()?;
+-        let unfiltering_buffer = UnfilteringBuffer::new(info);
++        let unfiltering_buffer = UnfilteringBuffer::new(info)?;
+ 
+         let mut reader = Reader {
+             decoder: self.read_decoder,
+@@ -526,7 +526,7 @@
+         let max_line_size = self
+             .output_line_size(self.info().width)
+             .ok_or(DecodingError::LimitsExceeded)?;
+-        output_buffer.resize(max_line_size, 0u8);
++        unfiltering_buffer::redimensionar(&mut output_buffer, max_line_size)?;
+         let result = self.read_row(&mut output_buffer);
+         self.scratch_buffer = output_buffer;
+         result.map(move |option| {
+diff -ruN --strip-trailing-cr a/src/decoder/stream.rs b/src/decoder/stream.rs
+--- a/src/decoder/stream.rs
++++ b/src/decoder/stream.rs
+@@ -789,8 +789,14 @@
+                             let reserve_size = raw_bytes.capacity().min(self.limits.bytes);
+ 
+                             self.limits.reserve_bytes(reserve_size)?;
+-                            raw_bytes.reserve_exact(reserve_size);
++                            // Tesela (terceros/LEEME.md): reservas falibles.
++                            raw_bytes
++                                .try_reserve_exact(reserve_size)
++                                .map_err(|_| super::unfiltering_buffer::sin_memoria())?;
+                         }
++                        raw_bytes
++                            .try_reserve(buf.len())
++                            .map_err(|_| super::unfiltering_buffer::sin_memoria())?;
+                         raw_bytes.extend_from_slice(buf);
+                     }
+ 
+diff -ruN --strip-trailing-cr a/src/decoder/unfiltering_buffer.rs b/src/decoder/unfiltering_buffer.rs
+--- a/src/decoder/unfiltering_buffer.rs
++++ b/src/decoder/unfiltering_buffer.rs
+@@ -4,6 +4,24 @@
+ use crate::filter::{unfilter, RowFilter};
+ use crate::Info;
+ 
++/// Tesela (terceros/LEEME.md): las reservas del lector que crecen con la entrada son falibles; `Vec::resize` y
++/// `with_capacity` abortan el proceso si el sistema no da la memoria.
++pub(crate) fn sin_memoria() -> DecodingError {
++    DecodingError::IoError(std::io::Error::new(
++        std::io::ErrorKind::OutOfMemory,
++        "sin memoria para los búferes del lector PNG",
++    ))
++}
++
++/// Tesela: `v.resize(n, 0)` falible, con el mismo crecimiento amortizado.
++pub(crate) fn redimensionar(v: &mut Vec<u8>, n: usize) -> Result<(), DecodingError> {
++    if n > v.len() {
++        v.try_reserve(n - v.len()).map_err(|_| sin_memoria())?;
++    }
++    v.resize(n, 0);
++    Ok(())
++}
++
+ // Buffer for temporarily holding decompressed, not-yet-`unfilter`-ed rows.
+ pub(crate) struct UnfilteringBuffer {
+     /// Vec containing the uncompressed image data currently being processed.
+@@ -46,7 +64,7 @@
+     }
+ 
+     /// Create a buffer tuned for filtering rows of the image type.
+-    pub fn new(info: &Info<'_>) -> Self {
++    pub fn new(info: &Info<'_>) -> Result<Self, DecodingError> {
+         // We don't need all of `info` here so if that becomes a structural problem then these
+         // derived constants can be extracted into a parameter struct. For instance they may be
+         // adjusted according to platform hardware such as cache sizes.
+@@ -89,8 +107,12 @@
+             rowlen_pot.max(128 * 1024)
+         };
+ 
++        let mut data_stream = Vec::new();
++        data_stream
++            .try_reserve_exact(data_stream_capacity)
++            .map_err(|_| sin_memoria())?;
+         let result = Self {
+-            data_stream: Vec::with_capacity(data_stream_capacity),
++            data_stream,
+             prev_row: PrevRow::None,
+             current_start: 0,
+             filled: 0,
+@@ -101,7 +123,7 @@
+         };
+ 
+         result.debug_assert_invariants();
+-        result
++        Ok(result)
+     }
+ 
+     /// Called to indicate that there is no previous row (e.g. when the current
+@@ -163,9 +185,9 @@
+     /// `ReadDecoder` and `StreamingDecoder`).  TODO: Consider protecting the
+     /// invariants by returning an append-only view of the vector
+     /// (`FnMut(&[u8])`??? or maybe `std::io::Write`???).
+-    pub fn with_unfilled_buffer<F, T>(&mut self, f: F) -> T
++    pub fn with_unfilled_buffer<F, T>(&mut self, f: F) -> Result<T, DecodingError>
+     where
+-        F: FnOnce(&mut UnfilterBuf<'_>) -> T,
++        F: FnOnce(&mut UnfilterBuf<'_>) -> Result<T, DecodingError>,
+     {
+         // Potentially shift the buffer left to avoid unbounded growth.
+         let discard_size = self.available.min(match &self.prev_row {
+@@ -184,7 +206,7 @@
+         }
+ 
+         if self.filled + Self::GROWTH_BYTES > self.data_stream.len() {
+-            self.data_stream.resize(self.filled + Self::GROWTH_BYTES, 0);
++            redimensionar(&mut self.data_stream, self.filled + Self::GROWTH_BYTES)?;
+         }
+ 
+         if self.remaining_bytes < usize::MAX as u64
+@@ -303,7 +325,7 @@
+         let filter = self.curr_row_filter()?;
+ 
+         let mut row = std::mem::take(&mut self.scratch_buffer);
+-        row.resize(rowlen - 1, 0);
++        redimensionar(&mut row, rowlen - 1)?;
+         row.as_mut_slice()
+             .copy_from_slice(&self.data_stream[self.current_start + 1..][..rowlen - 1]);
+ 

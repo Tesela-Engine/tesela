@@ -1,0 +1,48 @@
+# cargo-deny. Uso: `cargo deny check` desde la raíz del workspace.
+# El repositorio es Apache-2.0: solo se aceptan licencias permisivas compatibles con ella.
+
+[graph]
+all-features = true
+
+[advisories]
+# RUSTSEC: vulnerabilidades, crates sin mantenimiento, inseguros y versiones retiradas.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+unmaintained = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Licencias permisivas compatibles con Apache-2.0.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "Zlib",
+    "0BSD",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Los crates propios llevan `publish = false`.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# Nada que abra la red o traiga OpenSSL al motor.
+deny = [
+    { name = "openssl" },
+    { name = "openssl-sys" },
+    { name = "native-tls" },
+    { name = "reqwest" },
+    { name = "hyper" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

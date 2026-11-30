@@ -1,0 +1,38 @@
+[package]
+name = "aislamiento"
+description = "Banco de aislamiento entre trabajos: veneno en lo reutilizado y comparación bit a bit entre procesos. Solo para pruebas"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# Nunca en un binario del motor. El banco y sus pruebas solo existen con esta característica, para que la unificación de
+# características de `cargo test --workspace` no meta el veneno en la suite normal.
+banco = ["entorno/veneno", "rutinas/veneno", "nucleo/veneno", "rapido/veneno", "pagina/veneno", "det/veneno", "ejecutor/veneno"]
+
+[dependencies]
+entorno = { path = "../entorno" }
+ejecutor = { path = "../ejecutor" }
+nucleo = { path = "../nucleo" }
+rutinas = { path = "../rutinas" }
+rapido = { path = "../rapido" }
+det = { path = "../det" }
+ocr = { path = "../ocr" }
+pagina = { path = "../pagina" }
+sha2 = "0.10"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "banco_aislamiento"
+path = "src/bin/banco_aislamiento/main.rs"
+required-features = ["banco"]
+
+[[test]]
+name = "aislamiento"
+required-features = ["banco"]

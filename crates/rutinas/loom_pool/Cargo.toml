@@ -1,0 +1,13 @@
+# Modelo de loom del protocolo de `rutinas::pool`. Fuera del workspace a propósito (`[workspace]` propio):
+# así loom (MIT) y sus dependencias no entran en el Cargo.lock del motor. Correr: `cargo test --release` en esta carpeta.
+[package]
+name = "loom_pool"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[workspace]
+
+[dependencies]
+loom = "0.7"

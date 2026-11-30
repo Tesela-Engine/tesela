@@ -1,0 +1,5 @@
+# Mitigaciones del binario en Windows. CFG cuesta 0.7 % con 8 trabajadores y 0.1 % con 1. El CRT estático evita cargar
+# un `vcruntime140.dll` plantado junto al `.exe` y quita el requisito del VC redistributable.
+# OJO: la variable RUSTFLAGS sustituye a esto entero; quien la use debe repetir estas banderas.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "control-flow-guard", "-C", "target-feature=+crt-static"]

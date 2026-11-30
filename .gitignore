@@ -1,0 +1,10 @@
+/target/
+/evidencia/
+/.venv/
+*.onnx
+*.npy
+*.npz
+__pycache__/
+*.rten
+/modelos/
+/.exportacion-legere

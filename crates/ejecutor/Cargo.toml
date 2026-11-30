@@ -1,0 +1,21 @@
+[package]
+name = "ejecutor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+ir = { path = "../ir" }
+ops_ref = { path = "../ops_ref" }
+rutinas = { path = "../rutinas" }
+
+[features]
+# Solo para el banco de aislamiento (crate `aislamiento`): nunca en un build normal.
+veneno = ["entorno/veneno"]

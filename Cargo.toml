@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Copias parcheadas de crates de terceros (no son miembros: sus pruebas no corren con --workspace).
+exclude = ["terceros"]
+
+# Las reservas que dimensiona la entrada dentro de los decodificadores son falibles
+# (antes abortaban el proceso). `bash terceros/regenerar.sh --verificar` comprueba que sean el .crate publicado + parche.
+[patch.crates-io]
+png = { path = "terceros/png" }
+zune-jpeg = { path = "terceros/zune-jpeg" }
+
+[workspace.package]
+edition = "2024"
+version = "0.0.1"
+publish = false
+license = "Apache-2.0"
+authors = ["Cristian Camilo Robledo Cuellar <cristiancamilorobledo@gmail.com>"]
+repository = "https://github.com/tesela-engine/tesela"
+homepage = "https://github.com/tesela-engine/tesela"
+rust-version = "1.88"
+
+[profile.release]
+debug = 1
+codegen-units = 1
+lto = "thin"
+
+# El binario que se publica: sin rutas de crates dentro y con los símbolos para `perf`. `release` conserva la
+# información de depuración porque los bancos y los sanitizadores la usan.
+[profile.publicar]
+inherits = "release"
+strip = "debuginfo"
+
+# El cargador ONNX parsea modelos ajenos y no corre durante la inferencia: comprobación de desbordes
+# sin costo en el camino caliente. En ejecutor/ir/pagina/ocr/cli juntos costó hasta +4 % (whisper a 1 hilo): no se pone.
+[profile.release.package.onnx]
+overflow-checks = true

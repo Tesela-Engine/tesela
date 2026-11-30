@@ -1,0 +1,15 @@
+[package]
+name = "generar_onnx"
+version = "0.0.1"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Regenera crates/onnx/src/onnx_generado.rs desde crates/onnx/proto/onnx.proto. Fuera del workspace: el motor no corre protoc al compilar"
+
+# raíz propia: no es miembro del workspace del motor
+[workspace]
+
+[dependencies]
+prost-build = "=0.14.4"
+protoc-bin-vendored = "=3.3.0"
+sha2 = "0.10"

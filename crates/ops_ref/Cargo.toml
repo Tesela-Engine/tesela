@@ -1,0 +1,15 @@
+[package]
+name = "ops_ref"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+ir = { path = "../ir" }
+onnx = { path = "../onnx" }
+entorno = { path = "../entorno" }

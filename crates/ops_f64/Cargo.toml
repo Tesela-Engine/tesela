@@ -1,0 +1,16 @@
+[package]
+name = "ops_f64"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+ir = { path = "../ir" }
+onnx = { path = "../onnx" }
+ops_ref = { path = "../ops_ref" }

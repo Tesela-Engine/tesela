@@ -1,0 +1,16 @@
+[package]
+name = "nucleo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+
+[features]
+# Banco de aislamiento: nunca en un binario del motor.
+veneno = ["entorno/veneno"]

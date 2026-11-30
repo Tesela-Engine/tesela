@@ -1,0 +1,27 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+ir = { path = "../ir" }
+ops_ref = { path = "../ops_ref" }
+ops_f64 = { path = "../ops_f64" }
+ejecutor = { path = "../ejecutor" }
+rutinas = { path = "../rutinas" }
+pagina = { path = "../pagina" }
+
+[features]
+sonda_tareas = ["rutinas/sonda_tareas"]
+
+[[bin]]
+name = "tesela"
+path = "src/main.rs"

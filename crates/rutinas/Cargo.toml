@@ -1,0 +1,21 @@
+[package]
+name = "rutinas"
+description = "Rutinas de un hilo (AVX-512 con respaldo escalar) de Tesela: conv 1x1, depthwise y densa en NCHWc16"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+
+[features]
+# Banco de aislamiento: envenena lo reutilizado. Nunca en un binario del motor.
+veneno = ["entorno/veneno"]
+# Línea de tiempo por llamada del pool: solo para medir; apagada no cuesta nada.
+traza_pool = []
+# Sondas rdtsc por hilo y tarea de ConvDensa: solo para medir; apagada no cuesta nada.
+sonda_tareas = []

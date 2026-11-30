@@ -1,0 +1,19 @@
+[package]
+name = "onnx"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+prost = "0.14"
+
+# sin build.rs. El código de prost para onnx.proto está versionado en src/onnx_generado.rs y
+# se regenera con herramientas/generar_onnx: compilar ya no ejecuta un protoc precompilado ni trae sus 31 crates.
+
+[dev-dependencies]
+sha2 = "0.10"

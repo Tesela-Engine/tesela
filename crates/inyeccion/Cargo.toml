@@ -1,0 +1,34 @@
+[package]
+name = "inyeccion"
+description = "Banco de inyección de fallos de reserva: asignador global de prueba y arnés de procesos hijos. Solo para pruebas"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# El barrido completo sobre los modelos reales (cientos de procesos hijos, minutos): `cargo test -p inyeccion --release
+# --features barrido -- --nocapture`. Las regresiones corren siempre.
+barrido = []
+
+[dependencies]
+
+[dev-dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+ops_ref = { path = "../ops_ref" }
+ejecutor = { path = "../ejecutor" }
+ocr = { path = "../ocr" }
+det = { path = "../det" }
+rapido = { path = "../rapido" }
+rutinas = { path = "../rutinas" }
+pre = { path = "../pre" }
+pagina = { path = "../pagina" }
+
+[[test]]
+name = "barrido"
+required-features = ["barrido"]

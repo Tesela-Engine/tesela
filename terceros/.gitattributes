@@ -1,0 +1,3 @@
+# Copias exactas de crates publicados (+ parche): sin conversión de fin de línea, para que regenerar.sh --verificar
+# compare byte a byte.
+* -text

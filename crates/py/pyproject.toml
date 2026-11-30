@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "tesela"
+version = "0.0.1"
+license = "Apache-2.0"
+authors = [{ name = "Cristian Camilo Robledo Cuellar", email = "cristiancamilorobledo@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = ["numpy"]
+
+[project.urls]
+Homepage = "https://github.com/tesela-engine/tesela"
+Repository = "https://github.com/tesela-engine/tesela"
+Issues = "https://github.com/tesela-engine/tesela/issues"
+Changelog = "https://github.com/tesela-engine/tesela/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+module-name = "tesela"
+features = ["extension-module"]

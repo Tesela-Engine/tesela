@@ -1,0 +1,23 @@
+[package]
+name = "det"
+description = "Detector PP-OCRv6 tiny completo y nativo: franjas + cola por bandas + cabeza fundida"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+rutinas = { path = "../rutinas" }
+franjas = { path = "../franjas" }
+rapido = { path = "../rapido" }
+ocr = { path = "../ocr" }
+
+[features]
+# Banco de aislamiento: nunca en un binario del motor.
+veneno = ["entorno/veneno"]

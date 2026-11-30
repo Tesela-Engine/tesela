@@ -1,0 +1,251 @@
+{
+ "nota": "Los pesos no van en el repositorio: se descargan a MODELOS_PUBLICOS (descarga libre, sin cuenta). Cada URL está fijada a un commit o a una versión y cada archivo lleva su sha256.",
+ "modelos": [
+  {
+   "id": "resnet50",
+   "tarea": "clasificación CNN",
+   "licencia": "Apache-2.0 (microsoft/resnet-50, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "resnet50.onnx",
+     "url": "https://huggingface.co/Xenova/resnet-50/resolve/a16f29143f08c4e5c5a4a89f6f185d8edac4b6af/onnx/model.onnx",
+     "sha256": "7e6fd9fa712c93139c2dab22fe109232d9fb760e3ddea117110f72de9d4f665a",
+     "bytes": 102157946
+    }
+   ]
+  },
+  {
+   "id": "mobilenetv2",
+   "tarea": "clasificación CNN móvil",
+   "licencia": "Apache-2.0 (onnx/models)",
+   "archivos": [
+    {
+     "nombre": "mobilenetv2-12.onnx",
+     "url": "https://github.com/onnx/models/raw/4c46cd00fbdb7cd30b6c1c17ab54f2e1f4f7b177/validated/vision/classification/mobilenet/model/mobilenetv2-12.onnx",
+     "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+     "bytes": 13964571
+    }
+   ]
+  },
+  {
+   "id": "efficientnet_lite4",
+   "tarea": "clasificación CNN móvil",
+   "licencia": "Apache-2.0 (onnx/models)",
+   "archivos": [
+    {
+     "nombre": "efficientnet-lite4-11.onnx",
+     "url": "https://github.com/onnx/models/raw/4c46cd00fbdb7cd30b6c1c17ab54f2e1f4f7b177/validated/vision/classification/efficientnet-lite4/model/efficientnet-lite4-11.onnx",
+     "sha256": "d111689907c06eea7c82e4833ddef758da6453b9d4cf60b7e99ca05c7cbd9c12",
+     "bytes": 51946641
+    }
+   ]
+  },
+  {
+   "id": "deit_tiny",
+   "tarea": "ViT",
+   "licencia": "Apache-2.0 (facebook/deit-tiny-distilled, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "deit_tiny.onnx",
+     "url": "https://huggingface.co/Xenova/deit-tiny-distilled-patch16-224/resolve/0159ae45a65d786f8794877245a815acd4cab7b9/onnx/model.onnx",
+     "sha256": "4d124a6ab4faf8ec93fd1592dbf97d8514517321b39bbb34711d5ce68ebb45f1",
+     "bytes": 23913162
+    }
+   ]
+  },
+  {
+   "id": "convnext_tiny",
+   "tarea": "clasificación CNN moderna",
+   "licencia": "Apache-2.0 (facebook/convnext-tiny-224, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "convnext_tiny.onnx",
+     "url": "https://huggingface.co/Xenova/convnext-tiny-224/resolve/6359b46745e573d1411d7bea6673314abf0b347d/onnx/model.onnx",
+     "sha256": "afbeaedfa8a82e66809866cd447d6ae8d0f94d9303079c5a1c87572977e96c6d",
+     "bytes": 114500412
+    }
+   ]
+  },
+  {
+   "id": "yolox_nano",
+   "tarea": "detección",
+   "licencia": "Apache-2.0 (Megvii YOLOX)",
+   "archivos": [
+    {
+     "nombre": "yolox_nano.onnx",
+     "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
+     "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+     "bytes": 3659407
+    }
+   ]
+  },
+  {
+   "id": "ssd_mobilenet_v1",
+   "tarea": "detección",
+   "licencia": "Apache-2.0 (onnx/models)",
+   "archivos": [
+    {
+     "nombre": "ssd_mobilenet_v1_12.onnx",
+     "url": "https://github.com/onnx/models/raw/4c46cd00fbdb7cd30b6c1c17ab54f2e1f4f7b177/validated/vision/object_detection_segmentation/ssd-mobilenetv1/model/ssd_mobilenet_v1_12.onnx",
+     "sha256": "b8fba5e404077d4048d27fcd1667e85e27e192eb9bf51e696c46a3acd7d21058",
+     "bytes": 29461455
+    }
+   ]
+  },
+  {
+   "id": "detr_resnet50",
+   "tarea": "detección con transformer",
+   "licencia": "Apache-2.0 (facebook/detr-resnet-50, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "detr_resnet50.onnx",
+     "url": "https://huggingface.co/Xenova/detr-resnet-50/resolve/8be7ab59ff663484ee9ba2e8d8f267330d5ad03e/onnx/model.onnx",
+     "sha256": "5dffb3205e68b0be1686eea283ecf87e7592d3dceed5dfc83249f7303e9e95e8",
+     "bytes": 166789212
+    }
+   ]
+  },
+  {
+   "id": "fcn_resnet50",
+   "tarea": "segmentación",
+   "licencia": "Apache-2.0 (onnx/models; pesos torchvision BSD-3)",
+   "archivos": [
+    {
+     "nombre": "fcn-resnet50-12.onnx",
+     "url": "https://github.com/onnx/models/raw/4c46cd00fbdb7cd30b6c1c17ab54f2e1f4f7b177/validated/vision/object_detection_segmentation/fcn/model/fcn-resnet50-12.onnx",
+     "sha256": "eb5017d1b80372eb0b58552655274698817ba2e774437e2c2d3c0a613d2e99bd",
+     "bytes": 141193555
+    }
+   ]
+  },
+  {
+   "id": "depth_anything_small",
+   "tarea": "profundidad",
+   "licencia": "Apache-2.0 (LiheYoung/depth-anything-small-hf, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "depth_anything_small.onnx",
+     "url": "https://huggingface.co/Xenova/depth-anything-small-hf/resolve/2e942621ab9f2371c1df9eb223291b5ac31475e6/onnx/model.onnx",
+     "sha256": "c222151fa1a941b7a075efdee44a85bb22e1bc07dce3659a03cb3f4eb53dd213",
+     "bytes": 99170955
+    }
+   ]
+  },
+  {
+   "id": "minilm_l6",
+   "tarea": "codificador de texto",
+   "licencia": "Apache-2.0 (sentence-transformers/all-MiniLM-L6-v2, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "minilm_l6.onnx",
+     "url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/onnx/model.onnx",
+     "sha256": "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e",
+     "bytes": 90387606
+    }
+   ]
+  },
+  {
+   "id": "whisper_tiny",
+   "tarea": "codificador-decodificador de audio",
+   "licencia": "Apache-2.0 (openai/whisper-tiny; MIT en el código)",
+   "archivos": [
+    {
+     "nombre": "whisper_tiny_enc.onnx",
+     "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/encoder_model.onnx",
+     "sha256": "39e81b6c86a5b2b4beda1bb3145486a769d594801f780a66cad1ae72c7ad2c5e",
+     "bytes": 32909539
+    },
+    {
+     "nombre": "whisper_tiny_dec.onnx",
+     "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/decoder_model.onnx",
+     "sha256": "d7668e6e5d90c757759d2a29c918f5f24f6eef073fc5a17c5b86c1a68a17555f",
+     "bytes": 118406656
+    }
+   ]
+  },
+  {
+   "id": "t5_small",
+   "tarea": "codificador-decodificador de texto",
+   "licencia": "Apache-2.0 (google-t5/t5-small, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "t5_small_enc.onnx",
+     "url": "https://huggingface.co/Xenova/t5-small/resolve/4e0d91096b13cb313b43a14f35fdbb311a6d9728/onnx/encoder_model.onnx",
+     "sha256": "d5024b9140abf1acae1f14621a1dedac8d780e3ecb5ff35abf547e7804135109",
+     "bytes": 141404302
+    },
+    {
+     "nombre": "t5_small_dec.onnx",
+     "url": "https://huggingface.co/Xenova/t5-small/resolve/4e0d91096b13cb313b43a14f35fdbb311a6d9728/onnx/decoder_model.onnx",
+     "sha256": "937c37fbaf0a0e539e6019f604abc5285f4d13196aa2643674210449d8dbca66",
+     "bytes": 166670419
+    }
+   ]
+  },
+  {
+   "id": "silero_vad",
+   "tarea": "audio (VAD)",
+   "licencia": "MIT (snakers4/silero-vad)",
+   "archivos": [
+    {
+     "nombre": "silero_vad.onnx",
+     "url": "https://github.com/snakers4/silero-vad/raw/bfdc0193023f121ea5b3cc7b176dbed570a68a59/src/silero_vad/data/silero_vad.onnx",
+     "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+     "bytes": 2327524
+    }
+   ]
+  },
+  {
+   "id": "swin2sr_x2",
+   "tarea": "súper-resolución",
+   "licencia": "Apache-2.0 (caidas/swin2SR-classical-sr-x2-64, espejo Xenova)",
+   "archivos": [
+    {
+     "nombre": "swin2sr_x2.onnx",
+     "url": "https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64/resolve/71e28a83cfb61f5dc95bafdeebf2815167914f2b/onnx/model.onnx",
+     "sha256": "6dde3fe2440543ccae7c40d175609f83c18aeaa3d8456745c4329ef97ae744bd",
+     "bytes": 54428699
+    }
+   ]
+  },
+  {
+   "id": "sr_subpixel",
+   "tarea": "súper-resolución CNN pequeña",
+   "licencia": "Apache-2.0 (onnx/models)",
+   "archivos": [
+    {
+     "nombre": "super-resolution-10.onnx",
+     "url": "https://github.com/onnx/models/raw/4c46cd00fbdb7cd30b6c1c17ab54f2e1f4f7b177/validated/vision/super_resolution/sub_pixel_cnn_2016/model/super-resolution-10.onnx",
+     "sha256": "85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e",
+     "bytes": 240078
+    }
+   ]
+  }
+ ],
+ "datos": [
+  {
+   "nombre": "jfk.wav",
+   "uso": "audio de entrada de Whisper y Silero VAD (11 s, 16 kHz, mono)",
+   "licencia": "MIT (ggml-org/whisper.cpp); grabación de dominio público",
+   "url": "https://github.com/ggml-org/whisper.cpp/raw/b0a11594aec50892a02cd8d129eee2dfe93a8bb8/samples/jfk.wav",
+   "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+   "bytes": 352078
+  },
+  {
+   "nombre": "mel_filters.npz",
+   "uso": "filtros mel de Whisper",
+   "licencia": "MIT (openai/whisper)",
+   "url": "https://github.com/openai/whisper/raw/c5d42560760a05584c1c79546a098287e5a771eb/whisper/assets/mel_filters.npz",
+   "sha256": "7450ae70723a5ef9d341e3cee628c7cb0177f36ce42c44b7ed2bf3325f0f6d4c",
+   "bytes": 4271
+  },
+  {
+   "nombre": "vocab.txt",
+   "uso": "vocabulario WordPiece de MiniLM",
+   "licencia": "Apache-2.0 (google-bert/bert-base-uncased)",
+   "url": "https://huggingface.co/google-bert/bert-base-uncased/resolve/86b5e0934494bd15c9632b12f734a8a67f723594/vocab.txt",
+   "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+   "bytes": 231508
+  }
+ ]
+}

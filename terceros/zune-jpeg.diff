@@ -1,0 +1,51 @@
+diff -ruN --strip-trailing-cr a/src/mcu_prog.rs b/src/mcu_prog.rs
+--- a/src/mcu_prog.rs
++++ b/src/mcu_prog.rs
+@@ -37,6 +37,37 @@
+ use crate::mcu::DCT_BLOCK;
+ use crate::misc::{calculate_padded_width, setup_component_params};
+ 
++const SIN_MEMORIA: DecodeErrors =
++    DecodeErrors::FormatStatic("sin memoria para los coeficientes del JPEG progresivo");
++
++/// Tesela (terceros/LEEME.md): `vec![0; len]` falible, con la misma llamada (`alloc_zeroed`) que `vec!`. Sin las
++/// funciones SIMD el crate prohíbe `unsafe`: ahí va la versión segura (reserva y llena de ceros).
++#[cfg(not(any(feature = "x86", feature = "neon")))]
++fn ceros_falible(len: usize) -> Result<Vec<i16>, DecodeErrors> {
++    let mut v = Vec::new();
++    v.try_reserve_exact(len).map_err(|_| SIN_MEMORIA)?;
++    v.resize(len, 0);
++    Ok(v)
++}
++
++/// Tesela (terceros/LEEME.md): `vec![0; len]` falible, con la misma llamada (`alloc_zeroed`) que `vec!`.
++#[cfg(any(feature = "x86", feature = "neon"))]
++#[allow(unsafe_code)]
++fn ceros_falible(len: usize) -> Result<Vec<i16>, DecodeErrors> {
++    if len == 0 {
++        return Ok(Vec::new());
++    }
++    let capa = alloc::alloc::Layout::array::<i16>(len).map_err(|_| SIN_MEMORIA)?;
++    // SAFETY: `capa` no es de tamaño cero (len > 0).
++    let p = unsafe { alloc::alloc::alloc_zeroed(capa) }.cast::<i16>();
++    if p.is_null() {
++        return Err(SIN_MEMORIA);
++    }
++    // SAFETY: `p` viene del asignador global con `Layout::array::<i16>(len)` (lo que exige `from_raw_parts` para
++    // capacidad `len`), está alineado para i16 y sus `len` elementos están en cero, que es un i16 válido.
++    Ok(unsafe { Vec::from_raw_parts(p, len, len) })
++}
++
+ impl<T: ZByteReaderTrait> JpegDecoder<T> {
+     /// Decode a progressive image
+     ///
+@@ -102,7 +133,8 @@
+             let comp = &self.components[i];
+             let len = mcu_width * comp.vertical_sample * comp.horizontal_sample * mcu_height;
+ 
+-            block[i] = vec![0; len];
++            // Tesela (terceros/LEEME.md): `vec!` aborta el proceso si el sistema no da la memoria.
++            block[i] = ceros_falible(len)?;
+         }
+ 
+         let mut stream = BitStream::new_progressive(self.succ_low, self.spec_start, self.spec_end);

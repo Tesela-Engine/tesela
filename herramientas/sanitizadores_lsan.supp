@@ -1,0 +1,6 @@
+# Solo fugas a propósito, con su porqué.
+# La prueba simula un proceso que muere con turnos abiertos: `mem::forget` del libro.
+leak:pagina::vuelo::pruebas::un_libro_de_otro_proceso_empieza_vacio
+# rutinas::pool::correr olvida la SEGUNDA carga de pánico (la del `Drop` de la primera, que además estalla): soltarla
+# podría estallar otra vez y matar al ayudante contado entre los activos. 16 bytes por doble pánico.
+leak:StaticStrPayload

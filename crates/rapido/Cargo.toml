@@ -1,0 +1,26 @@
+[package]
+name = "rapido"
+description = "Rec de PP-OCR compilado y fundido para CPU: un hilo por línea, ancho exacto, sin relleno"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+entorno = { path = "../entorno" }
+nucleo = { path = "../nucleo" }
+onnx = { path = "../onnx" }
+ir = { path = "../ir" }
+ops_ref = { path = "../ops_ref" }
+rutinas = { path = "../rutinas" }
+sha2 = "0.10"
+
+[dev-dependencies]
+ejecutor = { path = "../ejecutor" }
+
+[features]
+# Banco de aislamiento: nunca en un binario del motor.
+veneno = ["rutinas/veneno", "entorno/veneno"]
