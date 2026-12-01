@@ -7,9 +7,10 @@ detection, recognition, line orientation and page unwarping) with no ONNX Runtim
 is its Python extension: the module `tesela`. It is also the optional fastest engine of
 [LegereOCR](https://github.com/legere-ocr-full/legereocr).
 
-On a full OCR page it takes 0.294 s against 0.739 s for LegereOCR on ONNX Runtime, measured on a Ryzen 9 9900X; the
-[Results](https://github.com/tesela-engine/tesela#results) section of the repository gives every measurement, its memory and
-what it measures.
+On a full OCR page the `tesela` command-line tool takes 0.294 s against 0.739 s for LegereOCR on ONNX Runtime; inside
+LegereOCR's Python pipeline (`LEGERE_MOTOR=pagina`) a page takes 0.427 s against 0.719 s. Both were measured on a Ryzen 9
+9900X; the [Results](https://github.com/tesela-engine/tesela#results) section of the repository gives every measurement,
+its memory and what it measures.
 
 **Status: first public version (0.0.1).** Error messages and identifiers are in Spanish.
 
