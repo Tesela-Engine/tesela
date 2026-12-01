@@ -5,7 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.0.1] - 2026-11-29
 
-First public source release (pre-release: no crates.io publication, the API may change).
+First public source release (pre-release: no crates.io publication, the API may change). The Python extension is on PyPI
+as `tesela` (wheels for Windows x64 and Linux x64, and a source distribution).
 
 ### Added
 

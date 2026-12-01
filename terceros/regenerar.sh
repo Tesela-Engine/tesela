@@ -34,6 +34,8 @@ for linea in "${CRATES[@]}"; do
   echo "$sha  $archivo" | sha256sum -c --quiet -
   mkdir -p "$tmp/$nombre"
   tar -xzf "$archivo" --strip-components=1 -C "$tmp/$nombre"
+  # Nombres que `cargo package` reserva: con ellos no se arma el sdist de la extensión de Python (maturin).
+  rm -f "$tmp/$nombre/.cargo_vcs_info.json" "$tmp/$nombre/Cargo.toml.orig"
   (cd "$tmp/$nombre" && patch -s -p1 < "$OLDPWD/$nombre.diff")
   if [ "${1:-}" = "--verificar" ]; then
     if diff -r -x Benches.md "$tmp/$nombre" "$nombre" >/dev/null; then echo "$nombre $version: igual al .crate + parche"; else echo "$nombre $version: DIFIERE"; estado=1; fi

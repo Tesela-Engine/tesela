@@ -21,7 +21,8 @@ tiempo de ejecución. Es para quien necesite OCR de documentos rápido en CPUs c
 opcional más rápido de [LegereOCR](https://github.com/legere-ocr-full/legereocr). En una página completa de OCR tarda 0.294 s frente a
 0.739 s de LegereOCR sobre ONNX Runtime (véase [Resultados](#resultados), que da también la memoria de cada corrida y qué mide).
 
-**Estado: primera versión pública (0.0.1).** Los crates aún no están en crates.io: se compila desde el código, como se muestra abajo. Los identificadores, los
+**Estado: primera versión pública (0.0.1).** La extensión de Python está en PyPI (`pip install tesela`); los crates aún no
+están en crates.io, así que la herramienta de línea de comandos se compila desde el código, como se muestra abajo. Los identificadores, los
 comentarios del código y los mensajes de error están en español; el README en inglés y los demás documentos de la raíz están en inglés
 ([README.md](README.md)). Licencia [Apache 2.0](LICENSE).
 
@@ -36,11 +37,11 @@ cargo build --release -p cli                       # genera target/release/tesel
 target/release/tesela ocr pagina.png --json salida.json  # los modelos se leen de ./modelos o de TESELA_MODELOS
 ```
 
-Lo mismo desde Python (3.12 o posterior; use un entorno virtual):
+Lo mismo desde Python (3.12 o posterior; use un entorno virtual). Hay ruedas para Windows x64 y Linux x64; en otras
+plataformas pip la compila con Rust ([Compilación](#compilación) explica cómo compilarla desde este repositorio):
 
 ```bash
-pip install maturin numpy opencv-python
-cd crates/py && maturin develop --release && cd ../..
+pip install tesela opencv-python
 ```
 
 ```python
@@ -164,11 +165,11 @@ Los cinco archivos que el pipeline de OCR lee de `TESELA_MODELOS` (modelos Apach
 | `ch_PP-LCNet_x0_25_textline_ori.onnx` | RapidAI/RapidOCR v3.8.0 (ModelScope), `onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx`, renombrado | `54379ae5174d026780215fc748a7f31910dee36818e63d49e17dc598ecc82df7` |
 | `uvdoc.onnx` (opcional, aplanado de página) | PaddlePaddle/UVDoc_onnx (Hugging Face, commit `3bcf5353`), como `inference.onnx` | `54cab30dc2cf347b4f3d6971c833b1c3d84f5ef17280f1f6d15796bff20e63d6` |
 
-La forma más sencilla de obtenerlos, con verificación de cada hash, es el descargador de LegereOCR, instalado desde su repositorio:
+La forma más sencilla de obtenerlos, con verificación de cada hash, es el descargador de LegereOCR:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate        # en Windows: .venv\Scripts\activate
-pip install "git+https://github.com/legere-ocr-full/legereocr"
+pip install legereocr
 python -m legereocr.motores.descarga det_v6_tiny rec_latin ori_linea uvdoc   # escribe los modelos en ./modelos
 ```
 

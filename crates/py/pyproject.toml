@@ -5,9 +5,24 @@ build-backend = "maturin"
 [project]
 name = "tesela"
 version = "0.0.1"
+description = "Fast document OCR and ONNX inference on ordinary CPUs, written in Rust (Python extension)"
+readme = "README.md"
+keywords = ["ocr", "onnx", "inference", "cpu", "rust", "document-ocr", "paddleocr"]
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt"]
 authors = [{ name = "Cristian Camilo Robledo Cuellar", email = "cristiancamilorobledo@gmail.com" }]
 requires-python = ">=3.12"
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Rust",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
 dependencies = ["numpy"]
 
 [project.urls]
@@ -19,3 +34,8 @@ Changelog = "https://github.com/tesela-engine/tesela/blob/main/CHANGELOG.md"
 [tool.maturin]
 module-name = "tesela"
 features = ["extension-module"]
+
+# Sin SBOM en las ruedas: el de cargo-cyclonedx lleva las rutas absolutas de la máquina que compila.
+[tool.maturin.sbom]
+rust = false
+auditwheel = false

@@ -21,7 +21,8 @@ fast document OCR on ordinary CPUs, with no GPU, and it is the optional fastest 
 [LegereOCR](https://github.com/legere-ocr-full/legereocr). On a full OCR page it takes 0.294 s against 0.739 s for LegereOCR on ONNX Runtime
 (see [Results](#results), which also gives the memory of each run and what it measures).
 
-**Status: first public version (0.0.1).** The crates are not on crates.io yet: build from source as shown below. Identifiers, code comments and
+**Status: first public version (0.0.1).** The Python extension is on PyPI (`pip install tesela`); the crates are not on
+crates.io yet, so the command-line tool is built from source as shown below. Identifiers, code comments and
 error messages are in Spanish; this README and the other top-level documents are in English, with a Spanish version in
 [README.es.md](README.es.md). Licensed under the [Apache License 2.0](LICENSE).
 
@@ -36,11 +37,11 @@ cargo build --release -p cli                       # builds target/release/tesel
 target/release/tesela ocr page.png --json out.json  # models are read from ./modelos or from TESELA_MODELOS
 ```
 
-The same from Python (3.12 or later; use a virtual environment):
+The same from Python (3.12 or later; use a virtual environment). Wheels for Windows x64 and Linux x64; elsewhere pip
+builds it with Rust ([Build](#build) shows how to build it from this repository):
 
 ```bash
-pip install maturin numpy opencv-python
-cd crates/py && maturin develop --release && cd ../..
+pip install tesela opencv-python
 ```
 
 ```python
@@ -157,11 +158,11 @@ The five files the OCR pipeline reads from `TESELA_MODELOS` (all Apache-2.0 mode
 | `ch_PP-LCNet_x0_25_textline_ori.onnx` | RapidAI/RapidOCR v3.8.0 (ModelScope), `onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx`, renamed | `54379ae5174d026780215fc748a7f31910dee36818e63d49e17dc598ecc82df7` |
 | `uvdoc.onnx` (optional, page unwarping) | PaddlePaddle/UVDoc_onnx (Hugging Face, commit `3bcf5353`), as `inference.onnx` | `54cab30dc2cf347b4f3d6971c833b1c3d84f5ef17280f1f6d15796bff20e63d6` |
 
-The simplest way to get them, with verification of every hash, is the downloader of LegereOCR, installed from its repository:
+The simplest way to get them, with verification of every hash, is the downloader of LegereOCR:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate        # on Windows: .venv\Scripts\activate
-pip install "git+https://github.com/legere-ocr-full/legereocr"
+pip install legereocr
 python -m legereocr.motores.descarga det_v6_tiny rec_latin ori_linea uvdoc   # writes the models into ./modelos
 ```
 

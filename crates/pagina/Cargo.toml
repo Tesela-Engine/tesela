@@ -20,9 +20,10 @@ pre = { path = "../pre" }
 onnx = { path = "../onnx" }
 ejecutor = { path = "../ejecutor" }
 ops_ref = { path = "../ops_ref" }
-# versiones exactas: son las de terceros/; sin `neon` (solo ARM)
-png = "=0.18.1"
-zune-jpeg = { version = "=0.5.15", default-features = false, features = ["x86", "std"] }
+# Las copias parcheadas de terceros/ (versiones exactas); sin `neon` (solo ARM). La ruta, además del [patch] de la raíz,
+# es para que el sdist de la extensión de Python (maturin) las incluya.
+png = { version = "=0.18.1", path = "../../terceros/png" }
+zune-jpeg = { version = "=0.5.15", path = "../../terceros/zune-jpeg", default-features = false, features = ["x86", "std"] }
 zune-core = "0.5"
 sha2 = "0.10"
 
