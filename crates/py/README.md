@@ -7,12 +7,13 @@ detection, recognition, line orientation and page unwarping) with no ONNX Runtim
 is its Python extension: the module `tesela`. It is also the optional fastest engine of
 [LegereOCR](https://github.com/legere-ocr-full/legereocr).
 
-On a full OCR page the `tesela` command-line tool takes 0.294 s against 0.739 s for LegereOCR on ONNX Runtime; inside
-LegereOCR's Python pipeline (`LEGERE_MOTOR=pagina`) a page takes 0.427 s against 0.719 s. Both were measured on a Ryzen 9
-9900X; the [Results](https://github.com/tesela-engine/tesela#results) section of the repository gives every measurement,
+Two different measurements, on a Ryzen 9 9900X, so do not compare them with each other. **This Python package:** inside
+LegereOCR's Python pipeline (`LEGERE_MOTOR=pagina`) a page takes 0.427 s against 0.719 s with ONNX Runtime. **The `tesela`
+command-line binary, which this wheel does not include:** it takes 0.294 s on a full OCR page against 0.739 s for LegereOCR
+on ONNX Runtime; that figure is the binary alone, without the Python pipeline around it. The [Results](https://github.com/tesela-engine/tesela#results) section of the repository gives every measurement,
 its memory and what it measures.
 
-**Status: first public version (0.0.1).** Error messages and identifiers are in Spanish.
+**Status: early public version (0.0.2).** Error messages and identifiers are in Spanish.
 
 ## Install
 
@@ -37,10 +38,14 @@ legere ocr page.png --json out.json
 
 `LEGERE_MOTOR=auto` (the default) never loads Tesela: it is opt-in.
 
+This wheel installs the Python module only; it does not include the `tesela` command-line tool. Build the CLI from source
+(`cargo build --release -p cli`, see the repository README).
+
 ## On its own
 
 It reads the OCR models from a folder (see [Models](https://github.com/tesela-engine/tesela#models); the downloader of
-LegereOCR fetches them and checks every hash: `python -m legereocr.motores.descarga det_v6_tiny rec_latin ori_linea uvdoc`).
+LegereOCR fetches them and checks every hash: `python -m legereocr.motores.descarga` with no arguments; that also fetches the page-orientation model that
+`LEGERE_MOTOR=pagina` needs in addition to the four Tesela reads: `det_v6_tiny rec_latin ori_linea uvdoc`).
 
 ```python
 import cv2, tesela
@@ -51,7 +56,7 @@ for text, confidence in zip(result["textos"], result["confianzas"]):
     print(f"{confidence:.2f}  {text}")
 ```
 
-`opencv-python` is only for reading the image in this example; any BGR `uint8` array works.
+`opencv-python` is only for reading the image in this example (on a server or in a slim container, where `import cv2` fails with `libxcb.so.1`/`libGL.so.1` missing, install `opencv-python-headless` instead); any BGR `uint8` array works.
 
 ## More
 

@@ -201,17 +201,15 @@ fn trabajar(plan: &rapido::Plan, tr: &mut rapido::Trabajador, tarea: &Tarea) {
 impl Rec {
     #[new]
     #[pyo3(signature = (ruta_onnx, trabajadores=1, anclar=true, ahorro=None))]
-    fn nuevo(py: Python<'_>, ruta_onnx: &str, trabajadores: usize, anclar: bool, ahorro: Option<bool>) -> PyResult<Self> {
+    fn nuevo(py: Python<'_>, ruta_onnx: std::path::PathBuf, trabajadores: isize, anclar: bool, ahorro: Option<bool>) -> PyResult<Self> {
         let ahorro = ahorro.unwrap_or_else(|| ahorro_por_defecto("rec"));
         let tope_trabajador = if ahorro { REPOSO_TRABAJADOR_BYTES } else { TOPE_TRABAJADOR_BYTES };
-        if trabajadores == 0 || trabajadores > TRABAJADORES_MAX {
-            return Err(PyValueError::new_err(format!("trabajadores debe estar entre 1 y {TRABAJADORES_MAX}")));
-        }
+        let trabajadores = en_rango("trabajadores", trabajadores)?;
         // leer (hasta 512 MiB) y compilar el modelo no toca Python: sin soltar el GIL, el resto de los hilos de
         // Python quedaba congelado ese tiempo (como ya hacía `Pagina(...)`).
         let bytes = py
-            .detach(|| nucleo::archivo::leer_acotado(std::path::Path::new(ruta_onnx), MODELO_MAX_BYTES).map_err(|e| e.to_string()))
-            .map_err(|e| PyValueError::new_err(format!("no se puede leer el modelo {ruta_onnx}: {e}")))?;
+            .detach(|| nucleo::archivo::leer_acotado(&ruta_onnx, MODELO_MAX_BYTES).map_err(|e| e.to_string()))
+            .map_err(|e| PyValueError::new_err(format!("no se puede leer el modelo {}: {e}", ruta_onnx.display())))?;
         let plan = py
             .detach(|| rapido::compilar(&bytes).map_err(|e| format!("{e:?}")))
             .map_err(|e| PyRuntimeError::new_err(format!("no se pudo compilar el modelo: {e}")))?;
@@ -344,7 +342,7 @@ fn lineas_de<'py>(lineas: &Bound<'py, PyAny>) -> PyResult<Vec<Bound<'py, PyArray
         if v.len() == LINEAS_MAX {
             return Err(PyValueError::new_err(format!("más de {LINEAS_MAX} líneas en una llamada; repártalas en varias")));
         }
-        v.push(x?.extract::<Bound<'py, PyArrayDyn<f32>>>()?);
+        v.push(arreglo(&x?, "float32", "una línea 1x3x48xW")?);
     }
     Ok(v)
 }
@@ -363,6 +361,35 @@ fn lineas_de<'py>(lineas: &Bound<'py, PyAny>) -> PyResult<Vec<Bound<'py, PyArray
 /// aborta (0xC0000409). Por eso las firmas reciben `Bound<PyArrayDyn<T>>` y no `PyReadonlyArrayDyn<T>` (que se queda
 /// prestado hasta el final del método, `py.detach` incluido).
 /// Una reserva que no cabe llega a Python como `MemoryError` con «sin memoria» en el mensaje.
+/// Convierte a `usize` un conteo (hilos, trabajadores) y lo exige entre 1 y `TRABAJADORES_MAX`; los negativos y los
+/// enormes dan el mismo `ValueError` claro, no un `OverflowError` de la conversión.
+fn en_rango(nombre: &str, n: isize) -> PyResult<usize> {
+    rango_conteo(nombre, n).map_err(PyValueError::new_err)
+}
+
+fn rango_conteo(nombre: &str, n: isize) -> Result<usize, String> {
+    if n < 1 || n as usize > TRABAJADORES_MAX {
+        return Err(format!("{nombre} debe estar entre 1 y {TRABAJADORES_MAX} (llegó {n})"));
+    }
+    Ok(n as usize)
+}
+
+/// Toma un arreglo numpy del dtype pedido. Si llega otra cosa dice qué llegó y qué se esperaba, en vez del
+/// «'ndarray' object is not an instance of 'ndarray'» de la conversión automática.
+fn arreglo<'py, T: numpy::Element>(x: &Bound<'py, PyAny>, dtype: &str, que: &str) -> PyResult<Bound<'py, PyArrayDyn<T>>> {
+    if let Ok(a) = x.extract::<Bound<'py, PyArrayDyn<T>>>() {
+        return Ok(a);
+    }
+    let tipo = x.get_type().name().map(|n| n.to_string()).unwrap_or_else(|_| "?".into());
+    let msg = if x.is_instance_of::<numpy::PyUntypedArray>() {
+        let dt = x.getattr("dtype").and_then(|d| d.str()).map(|d| d.to_string()).unwrap_or_else(|_| "?".into());
+        format!("el arreglo es de dtype {dt} y se esperaba {dtype} (conviértalo con .astype('{dtype}'))")
+    } else {
+        format!("se esperaba un arreglo numpy {dtype}: {que}; llegó {tipo}")
+    };
+    Err(pyo3::exceptions::PyTypeError::new_err(msg))
+}
+
 fn sin_memoria_py(e: rutinas::memoria::SinMemoria) -> PyErr {
     pyo3::exceptions::PyMemoryError::new_err(e.to_string())
 }
@@ -461,19 +488,21 @@ struct Det {
 impl Det {
     #[new]
     #[pyo3(signature = (ruta_onnx, hilos=1, cache=8, ahorro=None))]
-    fn nuevo(ruta_onnx: &str, hilos: usize, cache: usize, ahorro: Option<bool>) -> PyResult<Self> {
-        if hilos == 0 || hilos > TRABAJADORES_MAX || cache == 0 {
-            return Err(PyValueError::new_err("hilos entre 1 y 64 y cache >= 1"));
+    fn nuevo(ruta_onnx: std::path::PathBuf, hilos: isize, cache: isize, ahorro: Option<bool>) -> PyResult<Self> {
+        let hilos = en_rango("hilos", hilos)?;
+        if cache < 1 {
+            return Err(PyValueError::new_err("cache debe ser al menos 1"));
         }
-        let ruta = std::path::PathBuf::from(ruta_onnx);
+        let ruta = ruta_onnx;
         if !ruta.is_file() {
-            return Err(PyValueError::new_err(format!("no existe el modelo {ruta_onnx}")));
+            return Err(PyValueError::new_err(format!("no existe el modelo {}", ruta.display())));
         }
         Ok(Det { ruta, hilos, ahorro: ahorro.unwrap_or_else(|| ahorro_por_defecto("det")), det: Mutex::new(None), pid: std::process::id() })
     }
 
-    fn correr<'py>(&self, py: Python<'py>, x: Bound<'py, PyArrayDyn<f32>>) -> PyResult<Bound<'py, PyAny>> {
+    fn correr<'py>(&self, py: Python<'py>, x: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         mismo_proceso(self.pid, "Det")?;
+        let x: Bound<'py, PyArrayDyn<f32>> = arreglo(&x, "float32", "un tensor 1x3xHxW")?;
         let (alto, ancho) = match x.shape() {
             [1, 3, h, w] => (*h, *w),
             f => return Err(PyValueError::new_err(format!("forma {f:?}; se esperaba 1x3xHxW"))),
@@ -532,7 +561,8 @@ impl Det {
     /// igual que `correr` desde una imagen en GRIS u8 (`H x W`, `1 x H x W` o `1 x 1 x H x W`) que vale por los tres
     /// canales (R=G=B): 1 byte por píxel de entrada en vez de 12. Mismos bits que `correr` con la imagen BGR normalizada
     /// con las constantes del det (`det::MEDIA`/`DESV`).
-    fn correr_gris<'py>(&self, py: Python<'py>, gris: Bound<'py, PyArrayDyn<u8>>) -> PyResult<Bound<'py, PyAny>> {
+    fn correr_gris<'py>(&self, py: Python<'py>, gris: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        let gris: Bound<'py, PyArrayDyn<u8>> = arreglo(&gris, "uint8", "una imagen en grises HxW")?;
         let (alto, ancho) = match gris.shape() {
             [h, w] | [1, h, w] | [1, 1, h, w] => (*h, *w),
             f => return Err(PyValueError::new_err(format!("forma {f:?}; se esperaba HxW, 1xHxW o 1x1xHxW"))),
@@ -542,7 +572,8 @@ impl Det {
 
     /// igual que `correr` desde una imagen BGR u8 HWC (`H x W x 3` o `1 x H x W x 3`) con la normalización plegada
     /// en la primera capa: 3 bytes por píxel de entrada en vez de 12.
-    fn correr_bgr<'py>(&self, py: Python<'py>, img: Bound<'py, PyArrayDyn<u8>>) -> PyResult<Bound<'py, PyAny>> {
+    fn correr_bgr<'py>(&self, py: Python<'py>, img: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        let img: Bound<'py, PyArrayDyn<u8>> = arreglo(&img, "uint8", "una imagen BGR HxWx3")?;
         let (alto, ancho) = match img.shape() {
             [h, w, 3] | [1, h, w, 3] => (*h, *w),
             f => return Err(PyValueError::new_err(format!("forma {f:?}; se esperaba HxWx3 o 1xHxWx3"))),
@@ -727,11 +758,9 @@ fn caja_a_dict<'py>(py: Python<'py>, r: pagina::ResultadoPagina, ms_llamada: f64
 impl Pagina {
     #[new]
     #[pyo3(signature = (modelos, hilos=8, umbral=0.5, foto=true, detalle=true))]
-    fn nuevo(py: Python<'_>, modelos: &str, hilos: usize, umbral: f32, foto: bool, detalle: bool) -> PyResult<Self> {
-        if hilos == 0 || hilos > TRABAJADORES_MAX {
-            return Err(PyValueError::new_err(format!("hilos debe estar entre 1 y {TRABAJADORES_MAX}")));
-        }
-        let mut cfg = pagina::Config::nueva(std::path::PathBuf::from(modelos));
+    fn nuevo(py: Python<'_>, modelos: std::path::PathBuf, hilos: isize, umbral: f32, foto: bool, detalle: bool) -> PyResult<Self> {
+        let hilos = en_rango("hilos", hilos)?;
+        let mut cfg = pagina::Config::nueva(modelos);
         cfg.trabajadores = hilos;
         cfg.det_hilos = hilos;
         cfg.umbral = umbral;
@@ -753,22 +782,26 @@ impl Pagina {
     fn ocr<'py>(
         &self,
         py: Python<'py>,
-        img: Bound<'py, PyArrayDyn<u8>>,
+        img: Bound<'py, PyAny>,
         lado: usize,
         dpi: u32,
         pre: bool,
         imagen: bool,
-        hilos: usize,
+        hilos: isize,
         estricto: bool,
         plazo_ms: u64,
         cancelar: Option<PyRef<'py, Cancelacion>>,
     ) -> PyResult<Bound<'py, pyo3::types::PyDict>> {
+        let img: Bound<'py, PyArrayDyn<u8>> = arreglo(&img, "uint8", "una imagen BGR (por ejemplo la de cv2.imread; con PIL, np.asarray(img.convert('RGB'))[:, :, ::-1].copy())")?;
         let (alto, ancho) = match img.shape() {
             [h, w, 3] => (*h, *w),
-            f => return Err(PyValueError::new_err(format!("forma {f:?}; se esperaba HxWx3 BGR u8"))),
+            f => return Err(PyValueError::new_err(format!("forma {f:?}; se esperaba HxWx3 BGR u8 (3 canales; una imagen en grises o con alfa se convierte antes, p. ej. con cv2.cvtColor)"))),
         };
-        if alto == 0 || ancho == 0 || alto.saturating_mul(ancho) > 150_000_000 {
-            return Err(PyValueError::new_err("tamaño de imagen fuera de rango"));
+        if alto == 0 || ancho == 0 {
+            return Err(PyValueError::new_err("la imagen está vacía (alto o ancho 0); ¿cv2.imread devolvió None por una ruta errónea?"));
+        }
+        if alto.saturating_mul(ancho) > 150_000_000 {
+            return Err(PyValueError::new_err("tamaño de imagen fuera de rango (más de 150 Mpx)"));
         }
         // cancelada antes de llamar, ni se copia la imagen (hasta 450 MB con el GIL tomado)
         if let Some(m) = (pagina::Corte { plazo: None, cancelar: cancelar.as_ref().map(|c| c.bandera.clone()) }).vencido() {
@@ -782,7 +815,7 @@ impl Pagina {
         let im = ocr::Imagen { alto, ancho, canales: 3, datos };
         let t0 = std::time::Instant::now();
         let e = pagina::Entrada { nombre: "memoria".to_string(), imagen: Some(im), lado, dpi, pre, devolver: imagen, estricto };
-        let hilos = if hilos == 0 { self.motor.cfg().trabajadores } else { hilos.min(TRABAJADORES_MAX) };
+        let hilos = if hilos == 0 { self.motor.cfg().trabajadores } else { en_rango("hilos", hilos.min(TRABAJADORES_MAX as isize))? };
         let corte = pagina::Corte {
             plazo: (plazo_ms > 0).then(|| t0.checked_add(std::time::Duration::from_millis(plazo_ms))).flatten(),
             cancelar: cancelar.map(|c| c.bandera.clone()),
@@ -883,6 +916,16 @@ fn tesela(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
 #[cfg(test)]
 mod pruebas {
+    #[test]
+    fn conteos_fuera_de_rango_dan_valueerror_claro() {
+        assert_eq!(rango_conteo("hilos", 1).unwrap(), 1);
+        assert_eq!(rango_conteo("hilos", TRABAJADORES_MAX as isize).unwrap(), TRABAJADORES_MAX);
+        for malo in [0, -1, isize::MIN, TRABAJADORES_MAX as isize + 1, isize::MAX] {
+            let e = rango_conteo("hilos", malo).unwrap_err();
+            assert!(e.contains("entre 1 y 64"), "{e}");
+        }
+    }
+
     use super::*;
 
     fn tarea_vacia() -> Arc<Tarea> {

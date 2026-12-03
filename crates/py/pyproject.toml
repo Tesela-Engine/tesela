@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "tesela"
-version = "0.0.1"
+version = "0.0.2"
 description = "Fast document OCR and ONNX inference on ordinary CPUs, written in Rust (Python extension)"
 readme = "README.md"
 keywords = ["ocr", "onnx", "inference", "cpu", "rust", "document-ocr", "paddleocr"]

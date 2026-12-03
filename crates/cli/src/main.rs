@@ -240,7 +240,26 @@ fn argumentos(a: impl Iterator<Item = std::ffi::OsString>) -> Result<Vec<String>
     a.map(|o| o.into_string().map_err(|o| format!("el argumento {o:?} no es UTF-8; renombre el archivo"))).collect()
 }
 
+/// Un `println!`/`eprintln!` sobre una tubería cerrada (`tesela ... | head`) entra en pánico; eso no es un fallo del
+/// programa. Sale en silencio con 141 (128 + SIGPIPE), como las herramientas de Unix; cualquier otro pánico sigue igual.
+fn es_tuberia_cerrada(mensaje: &str) -> bool {
+    mensaje.starts_with("failed printing to std") && (mensaje.contains("Broken pipe") || mensaje.contains("os error 32"))
+}
+
+fn instalar_gancho_tuberia() {
+    let anterior = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let p = info.payload();
+        let msg = p.downcast_ref::<String>().map(String::as_str).or_else(|| p.downcast_ref::<&str>().copied()).unwrap_or("");
+        if es_tuberia_cerrada(msg) {
+            std::process::exit(141);
+        }
+        anterior(info);
+    }));
+}
+
 fn main() -> ExitCode {
+    instalar_gancho_tuberia();
     let args = match argumentos(std::env::args_os().skip(1)) {
         Ok(a) => a,
         Err(e) => {
@@ -255,6 +274,10 @@ fn main() -> ExitCode {
         Some("perfil") => perfil::ejecutar(&args[1..]),
         Some("ocr") => pagina::cli::ejecutar(&args[1..]).map_err(ErrorMotor::Entrada),
         Some("arranque") => pagina::arranque::ejecutar(&args[1..]).map_err(ErrorMotor::Entrada),
+        Some("-V" | "--version" | "version") => {
+            println!("tesela {}", env!("CARGO_PKG_VERSION"));
+            return ExitCode::SUCCESS;
+        }
         Some("-h" | "--help" | "help") => {
             println!("{AYUDA}
 {}", pagina::cli::AYUDA);
@@ -277,6 +300,14 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod pruebas {
+    #[test]
+    fn reconoce_el_panico_de_tuberia_cerrada() {
+        assert!(super::es_tuberia_cerrada("failed printing to stdout: Broken pipe (os error 32)"));
+        assert!(super::es_tuberia_cerrada("failed printing to stderr: Broken pipe (os error 32)"));
+        assert!(!super::es_tuberia_cerrada("failed printing to stdout: No space left on device"));
+        assert!(!super::es_tuberia_cerrada("index out of bounds"));
+    }
+
     #[test]
     fn limite_mb_enorme_satura_en_vez_de_envolver() {
         assert_eq!(super::limites_mb(Some(1 << 44)).max_bytes, u64::MAX);

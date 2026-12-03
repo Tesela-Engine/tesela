@@ -2,7 +2,9 @@
 resolver = "3"
 members = ["crates/*"]
 # Copias parcheadas de crates de terceros (no son miembros: sus pruebas no corren con --workspace).
-exclude = ["terceros"]
+# `c1` y `microbanco` son crates experimentales que no forman parte del workspace; cada uno se compila con su propio
+# `[workspace]`, así que `Cargo.lock` es el mismo con o sin ellos y `--locked` funciona.
+exclude = ["terceros", "crates/c1", "crates/microbanco"]
 
 # Las reservas que dimensiona la entrada dentro de los decodificadores son falibles
 # (antes abortaban el proceso). `bash terceros/regenerar.sh --verificar` comprueba que sean el .crate publicado + parche.
@@ -12,13 +14,13 @@ zune-jpeg = { path = "terceros/zune-jpeg" }
 
 [workspace.package]
 edition = "2024"
-version = "0.0.1"
+version = "0.0.2"
 publish = false
 license = "Apache-2.0"
 authors = ["Cristian Camilo Robledo Cuellar <cristiancamilorobledo@gmail.com>"]
 repository = "https://github.com/tesela-engine/tesela"
 homepage = "https://github.com/tesela-engine/tesela"
-rust-version = "1.88"
+rust-version = "1.89"
 
 [profile.release]
 debug = 1

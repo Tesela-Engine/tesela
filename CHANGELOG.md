@@ -3,6 +3,28 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.0.2] - 2026-12-02
+
+Fixes for the first run: errors a newcomer hits in the Python module and the CLI. The Python wheel description now states that the 0.294 s page
+figure is the `tesela` binary alone, not the Python pipeline.
+
+### Fixed
+
+- **Python:** a wrong dtype or type now says what arrived and what was expected (before: "'ndarray' object is not an instance of
+  'ndarray'"); negative thread or worker counts raise `ValueError` instead of `OverflowError`; `Pagina`, `Det` and `Rec` accept
+  `pathlib.Path`; an empty image has its own message.
+- **CLI:** `tesela --version` and `tesela ocr --help` work; each failed page is printed and, if all fail, the exit code is 1; a
+  folder without images says so.
+- **CLI, broken pipe:** `tesela ... | head` on Linux ended with a panic (101); it now exits quietly with 141.
+- **Build from a clean checkout:** the experimental crates `c1` and `microbanco` are outside the workspace, so
+  `cargo build --release --locked -p cli` works with the shipped `Cargo.lock`; the `linea` example of `rutinas` requires its `traza_pool` feature, which
+  broke `cargo test --workspace`.
+
+### Changed
+
+- **Minimum supported Rust is 1.89** (README, CONTRIBUTING, `Cargo.toml`): 1.88 does not compile (unstable AVX-512 intrinsics).
+- The README advises `opencv-python-headless` on servers and containers (`import cv2` fails on `python:3.12-slim`).
+
 ## [0.0.1] - 2026-11-29
 
 First public source release (pre-release: no crates.io publication, the API may change). The Python extension is on PyPI

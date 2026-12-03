@@ -7,8 +7,8 @@
 **Fast document OCR and ONNX inference on ordinary CPUs, written in Rust.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](#build)
-[![Version 0.0.1](https://img.shields.io/badge/version-0.0.1-informational.svg)](CHANGELOG.md)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange.svg)](#build)
+[![Version 0.0.2](https://img.shields.io/badge/version-0.0.2-informational.svg)](CHANGELOG.md)
 [![Runs on CPU, no GPU](https://img.shields.io/badge/runs%20on-CPU%2C%20no%20GPU-brightgreen.svg)](#results)
 
 [Quick start](#quick-start) · [Results](#results) · [What it does](#what-it-does) · [Build](#build) · [Models](#models) · [Español](README.es.md)
@@ -21,14 +21,15 @@ fast document OCR on ordinary CPUs, with no GPU, and it is the optional fastest 
 [LegereOCR](https://github.com/legere-ocr-full/legereocr). On a full OCR page it takes 0.294 s against 0.739 s for LegereOCR on ONNX Runtime
 (see [Results](#results), which also gives the memory of each run and what it measures).
 
-**Status: first public version (0.0.1).** The Python extension is on PyPI (`pip install tesela`); the crates are not on
-crates.io yet, so the command-line tool is built from source as shown below. Identifiers, code comments and
+**Status: early public version (0.0.2).** The Python extension is on PyPI (`pip install tesela`); the crates are not on
+crates.io yet, and the PyPI wheel contains only the Python module, not the `tesela` command-line tool. The CLI is not
+shipped as a prebuilt binary (no release asset exists), so build it from source as shown below (`cargo build --release -p cli`). Identifiers, code comments and
 error messages are in Spanish; this README and the other top-level documents are in English, with a Spanish version in
 [README.es.md](README.es.md). Licensed under the [Apache License 2.0](LICENSE).
 
 ## Quick start
 
-Needs Rust 1.88 or later and the OCR models (see [Models](#models)).
+Needs Rust 1.89 or later and the OCR models (see [Models](#models)).
 
 ```bash
 git clone https://github.com/tesela-engine/tesela
@@ -41,7 +42,7 @@ The same from Python (3.12 or later; use a virtual environment). Wheels for Wind
 builds it with Rust ([Build](#build) shows how to build it from this repository):
 
 ```bash
-pip install tesela opencv-python
+pip install tesela opencv-python        # on a server or in a container (no display libraries), use opencv-python-headless
 ```
 
 ```python
@@ -124,7 +125,7 @@ INT8 support is partial: the OCR recogniser has it, and 2 of the 43 models in th
 
 ## Build
 
-Requires Rust 1.88 or later (edition 2024). The models are **not** in this repository: put them in a folder and point
+Requires Rust 1.89 or later (edition 2024). The models are **not** in this repository: put them in a folder and point
 `TESELA_MODELOS` at it. If it is unset, tests and tools look in `modelos/` at the root of the workspace (git-ignored). Tests that need
 a model that is not there are skipped with a message.
 
@@ -166,6 +167,11 @@ pip install legereocr
 python -m legereocr.motores.descarga det_v6_tiny rec_latin ori_linea uvdoc   # writes the models into ./modelos
 ```
 
+Those four keys are all Tesela reads on its own. LegereOCR itself (`LEGERE_MOTOR=pagina`) also needs the page-orientation
+model `PP-LCNet_x1_0_doc_ori.onnx` (key `ori_pagina`); without it `legere` fails with `ModelosFaltantesError`. To cover both,
+run the downloader with no arguments (it fetches every default model, checks each hash and writes `./modelos`):
+`python -m legereocr.motores.descarga`.
+
 The public models of the speed and parity tables come from `herramientas/modelos_descargar.py`.
 
 ## Usage
@@ -189,7 +195,7 @@ tesela --help
 | In-process fuzzing of the input boundaries | no panics, up to 1,000,000 iterations per target |
 
 These were measured on the maintainer's machine. Several checks need models and inputs that are not in the repository, so `cargo test`
-alone does not repeat all of them. Test counts are those of the exported tree, on the machine of the Results section.
+alone does not repeat all of them. Test counts are those of this source tree, on the machine of the Results section.
 
 ## Repository layout
 

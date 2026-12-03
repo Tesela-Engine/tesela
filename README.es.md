@@ -7,8 +7,8 @@
 **OCR de documentos e inferencia ONNX rápidos en CPU corrientes, escrito en Rust.**
 
 [![Licencia: Apache-2.0](https://img.shields.io/badge/licencia-Apache--2.0-blue.svg)](LICENSE)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](#compilación)
-[![Versión 0.0.1](https://img.shields.io/badge/versi%C3%B3n-0.0.1-informational.svg)](CHANGELOG.md)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange.svg)](#compilación)
+[![Versión 0.0.2](https://img.shields.io/badge/versi%C3%B3n-0.0.2-informational.svg)](CHANGELOG.md)
 [![Corre en CPU, sin GPU](https://img.shields.io/badge/corre%20en-CPU%2C%20sin%20GPU-brightgreen.svg)](#resultados)
 
 [Inicio rápido](#inicio-rápido) · [Resultados](#resultados) · [Qué hace](#qué-hace) · [Compilación](#compilación) · [Modelos](#modelos) · [English](README.md)
@@ -21,14 +21,16 @@ tiempo de ejecución. Es para quien necesite OCR de documentos rápido en CPUs c
 opcional más rápido de [LegereOCR](https://github.com/legere-ocr-full/legereocr). En una página completa de OCR tarda 0.294 s frente a
 0.739 s de LegereOCR sobre ONNX Runtime (véase [Resultados](#resultados), que da también la memoria de cada corrida y qué mide).
 
-**Estado: primera versión pública (0.0.1).** La extensión de Python está en PyPI (`pip install tesela`); los crates aún no
-están en crates.io, así que la herramienta de línea de comandos se compila desde el código, como se muestra abajo. Los identificadores, los
+**Estado: versión pública temprana (0.0.2).** La extensión de Python está en PyPI (`pip install tesela`); los crates aún no
+están en crates.io, y la rueda de PyPI trae solo el módulo de Python, no la herramienta de línea de comandos `tesela`. La CLI
+no se distribuye como binario precompilado (no hay archivo de release), así que se compila desde el código, como se muestra abajo
+(`cargo build --release -p cli`). Los identificadores, los
 comentarios del código y los mensajes de error están en español; el README en inglés y los demás documentos de la raíz están en inglés
 ([README.md](README.md)). Licencia [Apache 2.0](LICENSE).
 
 ## Inicio rápido
 
-Requiere Rust 1.88 o posterior y los modelos de OCR (véase [Modelos](#modelos)).
+Requiere Rust 1.89 o posterior y los modelos de OCR (véase [Modelos](#modelos)).
 
 ```bash
 git clone https://github.com/tesela-engine/tesela
@@ -41,7 +43,7 @@ Lo mismo desde Python (3.12 o posterior; use un entorno virtual). Hay ruedas par
 plataformas pip la compila con Rust ([Compilación](#compilación) explica cómo compilarla desde este repositorio):
 
 ```bash
-pip install tesela opencv-python
+pip install tesela opencv-python        # en un servidor o contenedor (sin librerías gráficas), use opencv-python-headless
 ```
 
 ```python
@@ -131,7 +133,7 @@ general no corre.
 
 ## Compilación
 
-Requiere Rust 1.88 o posterior (edición 2024). Los modelos **no** están en este repositorio: póngalos en una carpeta y apunte
+Requiere Rust 1.89 o posterior (edición 2024). Los modelos **no** están en este repositorio: póngalos en una carpeta y apunte
 `TESELA_MODELOS` a ella. Si no está definida, las pruebas y las herramientas buscan en `modelos/` en la raíz del workspace (ignorada
 por git). Las pruebas que necesitan un modelo ausente se omiten con un mensaje.
 
@@ -173,6 +175,11 @@ pip install legereocr
 python -m legereocr.motores.descarga det_v6_tiny rec_latin ori_linea uvdoc   # escribe los modelos en ./modelos
 ```
 
+Esas cuatro claves son todo lo que Tesela lee por sí solo. LegereOCR (`LEGERE_MOTOR=pagina`) necesita además el modelo de
+orientación de página `PP-LCNet_x1_0_doc_ori.onnx` (clave `ori_pagina`); sin él `legere` falla con `ModelosFaltantesError`. Para
+cubrir ambos, ejecute el descargador sin argumentos (baja todos los modelos por defecto, verifica cada hash y escribe
+`./modelos`): `python -m legereocr.motores.descarga`.
+
 Los modelos públicos de las tablas de velocidad y paridad se descargan con `herramientas/modelos_descargar.py`.
 
 ## Uso
@@ -196,7 +203,7 @@ tesela --help
 | Fuzzing en proceso de las fronteras de entrada | sin pánicos, hasta 1 000 000 de iteraciones por objetivo |
 
 Se midieron en la máquina del autor. Varias comprobaciones necesitan modelos y entradas que no están en el repositorio, así que
-`cargo test` por sí solo no las repite todas. Los conteos de pruebas son los del árbol exportado, en la máquina de la sección de
+`cargo test` por sí solo no las repite todas. Los conteos de pruebas son los de este árbol de código, en la máquina de la sección de
 Resultados.
 
 ## Estructura del repositorio

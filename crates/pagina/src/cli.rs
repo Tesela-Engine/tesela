@@ -191,6 +191,10 @@ pub fn ejecutar(args: &[String]) -> Result<(), String> {
         let mut valor = |n: &str| it.next().cloned().ok_or_else(|| format!("{n} necesita un valor"));
         let num = |n: &str, v: String| v.parse::<usize>().map_err(|_| format!("{n}: número inválido '{v}'"));
         match a.as_str() {
+            "-h" | "--help" => {
+                println!("{AYUDA}");
+                return Ok(());
+            }
             "--json" => json = Some(PathBuf::from(valor("--json")?)),
             "--trabajadores" => cfg.trabajadores = num("--trabajadores", valor("--trabajadores")?)?.clamp(1, 64),
             "--en-vuelo" => cfg.en_vuelo = num("--en-vuelo", valor("--en-vuelo")?)?,
@@ -261,7 +265,7 @@ pub fn ejecutar(args: &[String]) -> Result<(), String> {
     let entradas_directas: Vec<PathBuf> = rutas.iter().map(|r| PathBuf::from(r.strip_prefix('@').unwrap_or(r))).chain(lados_ruta.map(PathBuf::from)).collect();
     let rutas = expandir(&rutas)?;
     if rutas.is_empty() {
-        return Err("faltan rutas".into());
+        return Err("no hay nada que procesar: tesela ocr RUTA... (un archivo PNG/JPEG/.npy, o una carpeta que los contenga); `tesela ocr --help` lista las opciones".into());
     }
     if let Some(j) = &json {
         let todas: Vec<&Path> = entradas_directas.iter().map(PathBuf::as_path).chain(rutas.iter().map(Path::new)).collect();
@@ -289,6 +293,23 @@ pub fn ejecutar(args: &[String]) -> Result<(), String> {
     if let Some(j) = json {
         // temporal + renombrado; un disco lleno no deja el JSON a medias ni destruye el anterior
         entorno::escribir_atomico(&j, a_json(&cfg, &res).as_bytes()).map_err(|e| format!("{}: {e}", j.display()))?;
+    }
+    errores_de_paginas(&res)
+}
+
+/// Las páginas que fallaron (ruta que no existe, archivo que no es una imagen) se dicen una a una, no solo como un
+/// «N errores» en el resumen; si fallaron TODAS el código de salida es 1 (con una sola página rota entre muchas, el
+/// resto del lote sí es útil y sale 0).
+fn errores_de_paginas(r: &Resultado) -> Result<(), String> {
+    let malas: Vec<_> = r.paginas.iter().filter_map(|p| p.error.as_ref().map(|e| (&p.ruta, e))).collect();
+    for (ruta, e) in malas.iter().take(20) {
+        eprintln!("error: {ruta}: {e}");
+    }
+    if malas.len() > 20 {
+        eprintln!("... y {} errores más (están en el JSON de --json)", malas.len() - 20);
+    }
+    if !malas.is_empty() && malas.len() == r.paginas.len() {
+        return Err(format!("no se pudo leer ninguna de las páginas pedidas ({})", malas.len()));
     }
     Ok(())
 }
@@ -329,6 +350,18 @@ mod pruebas {
     }
 
     use super::*;
+
+    #[test]
+    fn si_fallan_todas_las_paginas_sale_con_error_y_si_falla_una_no() {
+        use crate::motor::ResultadoPagina;
+        let mala = |r: &str| ResultadoPagina { ruta: r.into(), error: Some("no se puede abrir".into()), ..Default::default() };
+        let buena = ResultadoPagina { ruta: "b.png".into(), ..Default::default() };
+        let r = |paginas| Resultado { paginas, tiempos: Default::default(), pared: 0.0, ocupado: 0.0, cache_rec: Default::default() };
+        let e = errores_de_paginas(&r(vec![mala("a.png"), mala("c.png")])).unwrap_err();
+        assert!(e.contains("ninguna de las páginas pedidas (2)"), "{e}");
+        assert!(errores_de_paginas(&r(vec![mala("a.png"), buena.clone()])).is_ok());
+        assert!(errores_de_paginas(&r(vec![buena])).is_ok());
+    }
 
     #[test]
     fn una_lista_sobre_el_tope_se_rechaza_sin_leerla_entera() {

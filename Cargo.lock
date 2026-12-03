@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aislamiento"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "det",
  "ejecutor",
@@ -64,7 +64,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cli"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "ejecutor",
  "entorno",
@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "det"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "franjas",
@@ -136,7 +136,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "ejecutor"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "ir",
@@ -148,7 +148,7 @@ dependencies = [
 
 [[package]]
 name = "entorno"
-version = "0.0.1"
+version = "0.0.2"
 
 [[package]]
 name = "fdeflate"
@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "franjas"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "nucleo",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "fuzz"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "det",
  "ejecutor",
@@ -216,7 +216,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "inyeccion"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "det",
  "ejecutor",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "ir"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "nucleo",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "nucleo"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
 ]
@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "ocr"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "nucleo",
@@ -367,7 +367,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "onnx"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "nucleo",
  "prost",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "ops_f64"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "ir",
  "nucleo",
@@ -386,7 +386,7 @@ dependencies = [
 
 [[package]]
 name = "ops_ref"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "ir",
@@ -396,7 +396,7 @@ dependencies = [
 
 [[package]]
 name = "pagina"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "det",
  "ejecutor",
@@ -442,7 +442,7 @@ dependencies = [
 
 [[package]]
 name = "pre"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
  "ocr",
@@ -549,7 +549,7 @@ dependencies = [
 
 [[package]]
 name = "rapido"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "ejecutor",
  "entorno",
@@ -575,7 +575,7 @@ checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
 
 [[package]]
 name = "rutinas"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "entorno",
 ]
@@ -616,7 +616,7 @@ checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
 
 [[package]]
 name = "tesela_py"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "det",
  "entorno",

@@ -19,3 +19,8 @@ veneno = ["entorno/veneno"]
 traza_pool = []
 # Sondas rdtsc por hilo y tarea de ConvDensa: solo para medir; apagada no cuesta nada.
 sonda_tareas = []
+
+# El ejemplo usa la línea de tiempo del pool: sin la feature no compila (rompía `cargo test --workspace`).
+[[example]]
+name = "linea"
+required-features = ["traza_pool"]

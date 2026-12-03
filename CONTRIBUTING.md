@@ -4,7 +4,7 @@ Thanks for your interest. Bug reports, fixes, benchmarks and documentation impro
 
 ## Set up
 
-Rust 1.88 or later (edition 2024).
+Rust 1.89 or later (edition 2024).
 
 ```bash
 git clone https://github.com/tesela-engine/tesela
